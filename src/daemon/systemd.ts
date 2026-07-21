@@ -24,6 +24,11 @@ export interface UnitInputs {
   profile: string;
   /** Root directory for config/profile state. */
   channelHome: string;
+  /** HTTP proxy variables forwarded from the shell that ran `start`.
+   * Required in corporate environments where outbound traffic must go
+   * through a proxy — systemd user units start with a minimal env and
+   * won't inherit these automatically. */
+  proxyEnv?: Record<string, string>;
 }
 
 /**
@@ -41,6 +46,9 @@ export interface UnitInputs {
  */
 export function buildUnit(inputs: UnitInputs): string {
   const escape = (s: string): string => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  const proxyLines = Object.entries(inputs.proxyEnv ?? {})
+    .map(([k, v]) => `Environment="${escape(k)}=${escape(v)}"`)
+    .join('\n');
   return `[Unit]
 Description=Lark Channel Bridge bot
 After=network-online.target
@@ -55,7 +63,7 @@ StandardOutput=append:${daemonStdoutPath(inputs.profile)}
 StandardError=append:${daemonStderrPath(inputs.profile)}
 Environment="PATH=${escape(inputs.envPath)}"
 Environment="LARK_CHANNEL_HOME=${escape(inputs.channelHome)}"
-
+${proxyLines}
 [Install]
 WantedBy=default.target
 `;
@@ -66,12 +74,16 @@ export async function writeUnit(profile: string): Promise<void> {
   if (!bridgeEntryPath) {
     throw new Error('cannot determine bridge entry path (process.argv[1] is empty)');
   }
+  const PROXY_KEYS = ['http_proxy', 'https_proxy', 'HTTP_PROXY', 'HTTPS_PROXY', 'no_proxy', 'NO_PROXY'];
   const content = buildUnit({
     nodePath: process.execPath,
     bridgeEntryPath,
     envPath: process.env.PATH ?? '',
     profile,
     channelHome: paths.rootDir,
+    proxyEnv: Object.fromEntries(
+      PROXY_KEYS.filter((k) => process.env[k]).map((k) => [k, process.env[k]!]),
+    ),
   });
   const unitPath = systemdUnitPath(profile);
   await mkdir(dirname(unitPath), { recursive: true });
