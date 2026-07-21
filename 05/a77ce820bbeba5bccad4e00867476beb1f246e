@@ -1,0 +1,21 @@
+src/bot/wizard.ts
+  s_7e87efebf4b119::t_9d472274b74564 1,5-13,20
+  s_7e87efebf4b119::t_451882a59a5aa7 14-19,21
+  s_7e87efebf4b119::t_7c77b2e48d1105 78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.35-trip",
+  "base_commit_sha": "05a77ce820bbeba5bccad4e00867476beb1f246e",
+  "prompts": {},
+  "sessions": {
+    "s_7e87efebf4b119": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7b66ce31-21ec-47ad-99fe-df0cde6782ce",
+        "model": "arn:aws:bedrock:ap-southeast-1:133197901387:application-inference-profile/aixfkhkgx361"
+      },
+      "human_author": "lijingfeng <lijingfeng@trip.com>"
+    }
+  }
+}
