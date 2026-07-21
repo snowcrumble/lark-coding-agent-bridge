@@ -1,0 +1,28 @@
+.gitignore
+  h_d8309cad437037 21
+src/daemon/systemd.ts
+  s_7e87efebf4b119::t_cda7ad321df7d0 27-31
+  s_7e87efebf4b119::t_9fd34b577a15e8 77,84-86
+  s_7e87efebf4b119::t_b4ffd5ae88b188 49-51,66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.35-trip",
+  "base_commit_sha": "eeb4dc05bf796d5f8dcfdad72422f03da857a01e",
+  "prompts": {},
+  "humans": {
+    "h_d8309cad437037": {
+      "author": "lijingfeng <lijingfeng@trip.com>"
+    }
+  },
+  "sessions": {
+    "s_7e87efebf4b119": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7b66ce31-21ec-47ad-99fe-df0cde6782ce",
+        "model": "arn:aws:bedrock:ap-southeast-1:133197901387:application-inference-profile/aixfkhkgx361"
+      },
+      "human_author": "lijingfeng <lijingfeng@trip.com>"
+    }
+  }
+}
