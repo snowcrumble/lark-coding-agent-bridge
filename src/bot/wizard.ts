@@ -1,6 +1,24 @@
-import { registerApp } from '@larksuite/channel';
+import { createLarkChannel, registerApp } from '@larksuite/channel';
 import qrcode from 'qrcode-terminal';
 import type { AppConfig, TenantBrand } from '../config/schema';
+
+/**
+ * In corporate environments Node.js does not honour https_proxy automatically.
+ * @larksuite/channel exposes respectProxyEnv which wires an HttpsProxyAgent
+ * into the shared axios defaultHttpInstance used by registerApp.  We create a
+ * throw-away channel instance purely to trigger that one-time setup before the
+ * registration call.  The channel is never connected, so it has no side-effect
+ * beyond injecting the proxy agent.
+ */
+function injectProxyForRegisterApp(): void {
+  const proxyUrl =
+    process.env.https_proxy ??
+    process.env.HTTPS_PROXY ??
+    process.env.http_proxy ??
+    process.env.HTTP_PROXY;
+  if (!proxyUrl) return;
+  createLarkChannel({ appId: '__proxy_setup__', appSecret: '', respectProxyEnv: true });
+}
 
 export interface ScopeGrantLink {
   /** Authorization URL — opening it lands on the confirm page with the new
@@ -57,6 +75,7 @@ export async function requestScopeGrantLink(opts: {
 export async function runRegistrationWizard(): Promise<AppConfig> {
   console.log('\n未检测到飞书应用配置，进入扫码创建向导。\n');
 
+  injectProxyForRegisterApp();
   const result = await registerApp({
     source: 'lark-channel-bridge',
     onQRCodeReady: (info) => {
