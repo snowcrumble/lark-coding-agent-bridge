@@ -268,6 +268,13 @@ export async function startChannel(deps: StartChannelDeps): Promise<BridgeChanne
   };
 
   const channel = createLarkChannel(opts);
+  // When HTTPS_PROXY/HTTP_PROXY is set, @larksuite/channel injects an
+  // HttpsProxyAgent (CONNECT tunnel) into defaultHttpInstance. However, axios
+  // also auto-detects the same env vars and sends HTTPS requests as HTTP
+  // plain-proxy (full URL in the request path), which most corporate proxies
+  // reject with 400. Setting proxy:false on the shared axios instance tells
+  // axios to ignore its built-in proxy logic and rely solely on the agent.
+  disableAxiosBuiltinProxy(channel);
   const media = new MediaCache(channel, deps.appPaths?.mediaDir);
 
   // Pending → run handoff: while a run is active on a chat, block its pending
@@ -1718,4 +1725,26 @@ function parseJsonOrRaw(input: string): unknown {
 
 function isDefined<T>(value: T | undefined): value is T {
   return value !== undefined;
+}
+
+/**
+ * axios auto-detects HTTPS_PROXY/HTTP_PROXY and sends HTTPS requests as HTTP
+ * plain-proxy (full URL as path), which most corporate proxies reject with 400.
+ * @larksuite/channel's configureHttp() injects HttpsProxyAgent (CONNECT tunnel)
+ * into defaultHttpInstance, but axios's built-in proxy logic takes precedence.
+ * Setting proxy:false makes axios skip its own detection and use only the agent.
+ */
+function disableAxiosBuiltinProxy(channel: import('@larksuite/channel').LarkChannel): void {
+  const proxyUrl =
+    process.env.HTTPS_PROXY ??
+    process.env.https_proxy ??
+    process.env.HTTP_PROXY ??
+    process.env.http_proxy;
+  if (!proxyUrl) return;
+  // channel.rawClient.httpInstance is the shared defaultHttpInstance (axios).
+  // Cast through unknown: the field is public JS but not always typed.
+  const httpInstance = (channel.rawClient as unknown as { httpInstance?: { defaults?: Record<string, unknown> } }).httpInstance;
+  if (httpInstance?.defaults) {
+    httpInstance.defaults['proxy'] = false;
+  }
 }

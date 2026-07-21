@@ -76,23 +76,37 @@ export async function runRegistrationWizard(): Promise<AppConfig> {
   console.log('\n未检测到飞书应用配置，进入扫码创建向导。\n');
 
   injectProxyForRegisterApp();
-  const result = await registerApp({
-    source: 'lark-channel-bridge',
-    onQRCodeReady: (info) => {
-      console.log('请用飞书 App 扫描以下二维码完成应用创建：\n');
-      qrcode.generate(info.url, { small: true });
-      const mins = Math.max(1, Math.round(info.expireIn / 60));
-      console.log(`\n二维码有效期：约 ${mins} 分钟`);
-      console.log(`也可以直接在浏览器打开：${info.url}\n`);
-    },
-    onStatusChange: (info) => {
-      if (info.status === 'domain_switched') {
-        console.log('识别到国际版租户，已切换到 larksuite.com 域名。');
-      } else if (info.status === 'slow_down') {
-        console.log('轮询速度过快，已自动降速。');
-      }
-    },
-  });
+  let result: Awaited<ReturnType<typeof registerApp>>;
+  try {
+    result = await registerApp({
+      source: 'lark-channel-bridge',
+      onQRCodeReady: (info) => {
+        console.log('请用飞书 App 扫描以下二维码完成应用创建：\n');
+        qrcode.generate(info.url, { small: true });
+        const mins = Math.max(1, Math.round(info.expireIn / 60));
+        console.log(`\n二维码有效期：约 ${mins} 分钟`);
+        console.log(`也可以直接在浏览器打开：${info.url}\n`);
+      },
+      onStatusChange: (info) => {
+        if (info.status === 'domain_switched') {
+          console.log('识别到国际版租户，已切换到 larksuite.com 域名。');
+        } else if (info.status === 'slow_down') {
+          console.log('轮询速度过快，已自动降速。');
+        }
+      },
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const isInvalidUrl = msg === 'Invalid URL' || msg.includes('Invalid URL');
+    if (isInvalidUrl) {
+      throw new Error(
+        '扫码创建应用失败：无法连接飞书注册接口（服务返回无效响应）。\n' +
+        '请使用已有的飞书应用凭据启动：\n' +
+        '  lark-channel-bridge run --app-id <your-app-id> --app-secret <your-app-secret>',
+      );
+    }
+    throw err;
+  }
 
   const tenant: TenantBrand = result.user_info?.tenant_brand ?? 'feishu';
   const operatorOpenId = result.user_info?.open_id;
