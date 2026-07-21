@@ -1,0 +1,12 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.35-trip",
+  "base_commit_sha": "03535a241e850879d68e1478f1e87f789e875dcb",
+  "prompts": {},
+  "humans": {
+    "h_d8309cad437037": {
+      "author": "lijingfeng <lijingfeng@trip.com>"
+    }
+  }
+}
