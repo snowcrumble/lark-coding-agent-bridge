@@ -1,0 +1,24 @@
+README.md
+  s_4c9d242713d61d::t_13a85446ba967d 3,5,7,10-14,17,23,25,27,30-33,36,38,40-45,47,51-56,59,62-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.35-trip",
+  "base_commit_sha": "16d2ffd347f00514882810d3b17776639675984a",
+  "prompts": {},
+  "humans": {
+    "h_d8309cad437037": {
+      "author": "lijingfeng <lijingfeng@trip.com>"
+    }
+  },
+  "sessions": {
+    "s_4c9d242713d61d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "007d1d3e-9573-4b31-a581-931efc394897",
+        "model": "arn:aws:bedrock:ap-southeast-1:133197901387:application-inference-profile/aixfkhkgx361"
+      },
+      "human_author": "lijingfeng <lijingfeng@trip.com>"
+    }
+  }
+}
